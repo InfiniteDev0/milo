@@ -1,13 +1,12 @@
 "use client";
 
-/* A day task's label: one of your categories (the same ones notes live in), so a
-   category holds its notes and its tasks. "Select label" until one is picked,
-   then its name, in its colour. The list has every category with its subcategories
-   under it, No label, and New category to name one right there and pick it.
-   Before migration 0016 there's nowhere to keep a label, and it says so. */
+/* A day task's label: one of your categories underneath (the same ones notes live in, so a category holds
+   its notes and its tasks), but here it's only ever a label. "Select label" until one is picked, then its name,
+   in its colour. At the top, a box to type a new one ("Meeting", Enter: made and picked); under it every
+   label, and No label. Before migration 0016 there's nowhere to keep a label, and it says so. */
 
 import { useState } from "react";
-import { Check, FolderPlus, X } from "lucide-react";
+import { Check, Plus, X } from "lucide-react";
 import { toast } from "sonner";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { checkLabels, dayTaskLabels } from "@/lib/db/day-tasks";
@@ -34,7 +33,7 @@ const chipStyle = (category) => {
   return { background: `color-mix(in srgb, ${c} 18%, transparent)`, color: `color-mix(in srgb, ${c} 85%, var(--foreground))` };
 };
 
-// the colours to pick from, just above New category: the selected label's, ringed
+// the colours to pick from, at the foot of the menu: the selected label's, ringed
 function ColourRow({ category }) {
   const categories = useCategories();
   const now = labelColour(category);
@@ -139,19 +138,22 @@ export function LabelFilter({ value, onChange }) {
 export function LabelMenu({ value, onChange, big = false }) {
   const categories = useCategories();
   const [open, setOpen] = useState(false);
-  // the new category's name, while it's typed
-  const [naming, setNaming] = useState(null);
+  // a new label's name, while it's typed in the box at the top
+  const [naming, setNaming] = useState("");
   const current = value ? categories.list.find((c) => c.id === value) : null;
   const tops = categories.list.filter((c) => !c.parentId);
 
   const pick = (id) => {
     onChange(id);
     setOpen(false);
-    setNaming(null);
+    setNaming("");
   };
+  // typed and Enter: the label it names — one you have already, or a new one — picked
   const create = () => {
-    const name = naming?.trim();
-    if (!name) return setNaming(null);
+    const name = naming.trim();
+    if (!name) return;
+    const have = categories.list.find((c) => (c.name ?? "").trim().toLowerCase() === name.toLowerCase());
+    if (have) return pick(have.id);
     const c = categories.addCategory({ name });
     if (c) pick(c.id);
   };
@@ -166,10 +168,10 @@ export function LabelMenu({ value, onChange, big = false }) {
           return;
         }
         setOpen(next);
-        if (!next) setNaming(null);
+        if (!next) setNaming("");
       }}
     >
-      <Tip label={current ? "Label" : "Label it with a category"}>
+      <Tip label="Label">
         <PopoverTrigger
           data-tour="label-button"
           onClick={(e) => e.stopPropagation()}
@@ -193,6 +195,26 @@ export function LabelMenu({ value, onChange, big = false }) {
       </Tip>
       <PopoverContent align="start" sideOffset={6} onClick={(e) => e.stopPropagation()} onPointerDown={(e) => e.stopPropagation()} className="max-h-80 w-60 gap-0.5 overflow-y-auto rounded-sm p-1.5">
         <span className="px-2.5 pt-1 pb-1.5 text-xs font-medium text-muted-foreground">Label</span>
+        {/* a new one, named right here: type it, Enter */}
+        {categories.canWrite && (
+          <div className="relative mx-0.5 mb-1">
+            <Plus className="pointer-events-none absolute top-1/2 left-2.5 size-3.5 -translate-y-1/2 text-muted-foreground" />
+            <input
+              autoFocus
+              value={naming}
+              onChange={(e) => setNaming(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === "Enter") {
+                  e.preventDefault();
+                  create();
+                }
+              }}
+              placeholder="New label, then Enter"
+              aria-label="New label"
+              className="h-8 w-full rounded-md bg-foreground/5 ps-8 pe-2 text-sm outline-none placeholder:text-muted-foreground focus:ring-1 focus:ring-(--theme-accent)"
+            />
+          </div>
+        )}
         {current && (
           <button type="button" onClick={() => pick(null)} className={cn(ROW, "text-muted-foreground")}>
             <X className="size-3.5" />
@@ -200,9 +222,9 @@ export function LabelMenu({ value, onChange, big = false }) {
           </button>
         )}
         {!categories.hydrated ? (
-          <span className="px-2.5 py-1.5 text-sm text-muted-foreground">Loading your categories…</span>
+          <span className="px-2.5 py-1.5 text-sm text-muted-foreground">Loading your labels…</span>
         ) : categories.loadFailed ? (
-          <span className="px-2.5 py-1.5 text-sm text-muted-foreground">Couldn&rsquo;t reach your categories.</span>
+          <span className="px-2.5 py-1.5 text-sm text-muted-foreground">Couldn&rsquo;t reach your labels.</span>
         ) : (
           tops.map((c) => (
             <div key={c.id} className="flex flex-col gap-0.5">
@@ -221,29 +243,8 @@ export function LabelMenu({ value, onChange, big = false }) {
             </div>
           ))
         )}
-        {/* the picked label's colour, just above New category */}
+        {/* the picked label's colour, at the foot */}
         {categories.canWrite && current && <ColourRow category={current} />}
-        {categories.canWrite &&
-          (naming == null ? (
-            <button type="button" onClick={() => setNaming("")} className={cn(ROW, "mt-0.5 border-t border-foreground/10 pt-2 text-muted-foreground")}>
-              <FolderPlus className="size-3.5" />
-              New category
-            </button>
-          ) : (
-            <input
-              autoFocus
-              value={naming}
-              onChange={(e) => setNaming(e.target.value)}
-              onKeyDown={(e) => {
-                if (e.key === "Enter") create();
-                if (e.key === "Escape") setNaming(null);
-              }}
-              onBlur={create}
-              placeholder="Name it, then Enter"
-              aria-label="New category name"
-              className="mx-1 mt-1 rounded-md bg-background px-2 py-1.5 text-sm outline-none ring-1 ring-(--theme-accent)"
-            />
-          ))}
       </PopoverContent>
     </Popover>
   );

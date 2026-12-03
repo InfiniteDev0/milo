@@ -582,6 +582,11 @@ a{
   --rail-icon: rgb(255 255 255 / 0.5);
   --rail-icon-hover: linear-gradient(135deg, #ffd600, #ff007a);
   --rail-icon-active: linear-gradient(135deg, #ffd600, #00d078);
+  /* its words, washes, lines and focus ring (the sidebar's own tokens read these) */
+  --rail-ink: oklch(0.985 0 0);
+  --rail-wash: oklch(1 0 0 / 10%);
+  --rail-line: oklch(1 0 0 / 12%);
+  --rail-ring: oklch(1 0 0 / 40%);
 }
 :root[data-accent="purple"] { --theme-colour: #7b68ee; }
 :root[data-accent="blue"] { --theme-colour: #1090e0; }
@@ -610,3 +615,131 @@ a{
   --primary: var(--theme-colour, var(--foreground));
   --primary-foreground: #ffffff;
 }
+
+/* ── Search, and Ask Milo in it (Oneg's search bar and its Ask Lara pill) ───
+   The bar: a soft grey, darker under the pointer. The pill inside it: a hairline
+   at rest; under the pointer a conic gradient spins round its edge (ClickUp's
+   "Imagine"), the pill's fill always the bar's own colour. */
+.milo-searchbar {
+  --searchbar: #e3e6e8;
+  --searchbar-hover: #dadee1;
+  background: var(--searchbar);
+  transition: background-color 150ms;
+}
+.dark .milo-searchbar {
+  --searchbar: oklch(0.215 0.004 84.4);
+  --searchbar-hover: oklch(0.245 0.004 84.4);
+}
+.milo-searchbar:hover { background: var(--searchbar-hover); }
+.milo-ask-pill {
+  --pill-fill: var(--searchbar);
+  position: relative;
+  display: inline-flex;
+  border-radius: 9999px;
+  overflow: hidden;
+  isolation: isolate;
+  box-shadow: inset 0 0 0 1px var(--border);
+}
+.milo-searchbar:hover .milo-ask-pill { --pill-fill: var(--searchbar-hover); }
+.milo-ask-pill::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 400px;
+  height: 400px;
+  z-index: 0;
+  background: conic-gradient(from 0deg, #00ddff 0deg, #0091ff 60deg, #ff02f0 130deg, #fc6d2d 190deg, #6647f0 270deg, #00ddff 360deg);
+  transform: translate(-50%, -50%);
+  opacity: 0;
+  transition: opacity 250ms;
+  animation: milo-pill-spin 2.5s linear infinite;
+}
+.milo-ask-pill:hover::before,
+.milo-ask-pill:focus-visible::before { opacity: 1; }
+.milo-ask-pill:hover { box-shadow: 0 0 14px rgb(160 80 255 / 0.35); }
+.milo-ask-pill::after {
+  content: "";
+  position: absolute;
+  inset: 1.5px;
+  z-index: 1;
+  border-radius: 9999px;
+  background: var(--pill-fill);
+}
+.milo-ask-pill > * { position: relative; z-index: 2; }
+@keyframes milo-pill-spin {
+  to { transform: translate(-50%, -50%) rotate(360deg); }
+}
+@media (prefers-reduced-motion: reduce) { .milo-ask-pill::before { animation: none; } }
+/* Milo's face on its chip, two eyes */
+.milo-ask-face {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  background: #141414;
+}
+.dark .milo-ask-face { background: #2a2724; }
+
+/* ── The Calendar's Day and Week (CalendarJS's Schedule) in Milo's colours ───
+   It reads its colours from --lm-* variables, so they're set here, light and
+   dark, rather than its rules overridden. Events default to the calendar's
+   yellow; the text on them stays dark so it reads on the yellow. */
+.milo-schedule {
+  --lm-background-color: var(--card);
+  --lm-background-color-header: color-mix(in oklab, var(--foreground) 4%, var(--card));
+  --lm-background-color-highlight: color-mix(in oklab, var(--foreground) 7%, var(--card));
+  --lm-background-color-active: color-mix(in oklab, var(--foreground) 10%, var(--card));
+  --lm-border-color: color-mix(in oklab, var(--foreground) 10%, transparent);
+  --lm-border-color-light: color-mix(in oklab, var(--foreground) 6%, transparent);
+  --lm-border-color-highlight: color-mix(in oklab, var(--foreground) 22%, transparent);
+  --lm-font-color: var(--foreground);
+  --lm-font-grayout: var(--muted-foreground);
+  --lm-main-color: var(--theme-accent, #5e17eb);
+  --lm-main-color-alpha: color-mix(in oklab, var(--theme-accent, #5e17eb) 15%, transparent);
+  /* each event comes in its own colour (schedule.jsx); white words read on all of them */
+  --lm-schedule-background: #14b8a6;
+  --lm-schedule-color: #ffffff;
+  color: var(--foreground);
+  background: var(--card);
+}
+/* the day header, smaller and quieter: the weekday small and grey over the date a size down; the day picked
+   shows in the accent colour (no tinted column), and only a faint line runs under the row */
+.milo-schedule .lm-schedule thead td {
+  padding-top: 10px;
+  padding-bottom: 10px;
+  font-size: 1.35em;
+  font-weight: 500;
+}
+.milo-schedule .lm-schedule thead td:before {
+  font-size: 0.6em;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  padding-bottom: 3px;
+  color: var(--muted-foreground);
+}
+.milo-schedule .lm-schedule thead td[data-selected="true"] {
+  background-color: var(--lm-background-color);
+  color: var(--theme-accent, #5e17eb);
+}
+.milo-schedule .lm-schedule thead td:after,
+.milo-schedule .lm-schedule thead td[data-selected="true"]:after {
+  border-bottom-color: var(--lm-border-color-light);
+}
+.dark .milo-schedule {
+  --lm-background-color: #0a0a0a;
+  --lm-background-color-header: #141414;
+  --lm-background-color-highlight: #1c1c1c;
+  --lm-background-color-active: #262626;
+  background: #0a0a0a;
+}
+
+/* Home's timeline (CalendarJS's Timeline) in Milo's colours, light and dark */
+.milo-timeline {
+  --lm-font-color: var(--foreground);
+  --lm-font-grayout: var(--muted-foreground);
+  --lm-background-color: transparent;
+  --lm-border-color: color-mix(in oklab, var(--foreground) 10%, transparent);
+  --lm-main-color: var(--theme-accent, #5e17eb);
+}
+.milo-timeline .lm-timeline { color: var(--foreground); background: transparent; }

@@ -4,7 +4,8 @@
    Its name, the day it sits on (Today, Tomorrow or any day), a time if it has
    one, how long it should take, its label (this category to start with),
    subtasks and a note. Add task (Enter in the name, or Ctrl Enter anywhere)
-   saves it onto that day in Tasks. The form starts fresh each time it opens. */
+   saves it onto that day in Tasks. The form starts fresh each time it opens, on today — or on the day it's
+   given (startDay: Home's, when it's showing another). */
 
 import { useState } from "react";
 import { CalendarDays, Plus, X } from "lucide-react";
@@ -39,9 +40,14 @@ const at = (offset) => {
 const same = (a, b) => a.toDateString() === b.toDateString();
 
 // onCreate(task): resolves true once it's saved, and the dialog closes
-function Form({ categoryId, onCreate, onCancel }) {
+function Form({ categoryId, startDay, onCreate, onCancel }) {
   const [title, setTitle] = useState("");
-  const [day, setDay] = useState(at(0));
+  const [day, setDay] = useState(() => {
+    if (!startDay) return at(0);
+    const d = new Date(startDay);
+    d.setHours(0, 0, 0, 0);
+    return d;
+  });
   const [picking, setPicking] = useState(false);
   const [atTime, setAtTime] = useState(null);
   const [minutes, setMinutes] = useState(null);
@@ -280,13 +286,14 @@ function Form({ categoryId, onCreate, onCancel }) {
   );
 }
 
-export function NewTaskDialog({ open, onOpenChange, categoryId, onCreate }) {
+export function NewTaskDialog({ open, onOpenChange, categoryId, startDay, onCreate }) {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="flex flex-col gap-0 overflow-hidden p-0 sm:max-w-lg">
         {open && (
           <Form
             categoryId={categoryId}
+            startDay={startDay}
             onCancel={() => onOpenChange(false)}
             onCreate={async (task) => {
               const ok = await onCreate(task);

@@ -1,8 +1,15 @@
+import { Suspense } from "react";
+import { CalendarView } from "@/components/app/calendar";
+
 export const metadata = {
   title: "Calendar — Milo",
 };
 
-// Stub — the top bar's calendar icon opens this. What the calendar shows comes later.
+// The month, a week or a day, and the events on them (day tasks with a time).
 export default function Page() {
-  return <div className="p-6" />;
+  return (
+    <Suspense>
+      <CalendarView />
+    </Suspense>
+  );
 }

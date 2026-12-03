@@ -1,7 +1,8 @@
 "use client";
 
-/* The top bar's search, laid out as Manasik's: an icon, Ctrl+K anywhere, and one
-   panel — the field, what to look in (tabs with how many each has), and the
+/* The top bar's search: Oneg's bar in the middle of the top bar (the magnifier, Search, Ctrl K), Ctrl+K
+   anywhere, and one panel dressed as Barista's (its near-black in dark mode), laid out as Manasik's:
+   one panel — the field, what to look in (tabs with how many each has), and the
    results, one clean line each, grouped by kind. It finds anything in Milo:
    tasks (block and day), subtasks, notes and every word in them, blocks,
    categories and subcategories, journal pages and voice notes, and the pages
@@ -443,25 +444,43 @@ export function Search() {
 
   return (
     <>
-      <TooltipProvider delay={200}>
-        <Tooltip>
-          <TooltipTrigger
-            render={<button type="button" data-tour="search" onClick={() => setOpen(true)} aria-label="Search" aria-keyshortcuts="Control+K" />}
-            className="flex size-7 cursor-pointer items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground dark:hover:bg-white/10"
+      {/* Oneg's search bar, centred in the top bar: Search · Ctrl K, then Ask Milo at its end (its pill's
+          gradient spins round it under the pointer; it opens Milo's panel). globals.css draws both */}
+      <div className="pointer-events-none absolute inset-x-0 flex justify-center">
+        <div className="milo-searchbar pointer-events-auto flex h-9 w-[22rem] items-center gap-1 rounded-full ps-3 pe-1 xl:w-96">
+          <button
+            type="button"
+            data-tour="search"
+            onClick={() => setOpen(true)}
+            aria-keyshortcuts="Control+K"
+            className="flex h-full min-w-0 flex-1 cursor-pointer items-center gap-2.5 text-sm text-muted-foreground outline-none transition-colors hover:text-foreground"
           >
-            <SearchIcon className="size-4" />
-          </TooltipTrigger>
-          <TooltipContent side="bottom" sideOffset={8} className="flex items-center gap-2">
-            Search
-            <span className="opacity-60">Ctrl K</span>
-          </TooltipContent>
-        </Tooltip>
-      </TooltipProvider>
+            <SearchIcon className="size-4 shrink-0" />
+            <span>Search</span>
+            <span className="text-xs text-muted-foreground/70">Ctrl K</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => window.dispatchEvent(new CustomEvent("milo:chat"))}
+            className="milo-ask-pill h-7 shrink-0 cursor-pointer"
+          >
+            <span className="flex h-full items-center gap-1.5 ps-3 pe-2 text-[0.8125rem] font-medium text-muted-foreground">
+              Ask Milo
+              <span className="milo-ask-face size-[1.05rem] rounded-[5px]" aria-hidden="true">
+                <span className="flex gap-[2px]">
+                  <span className="h-[5px] w-[3px] rounded-full bg-white" />
+                  <span className="h-[5px] w-[3px] rounded-full bg-white" />
+                </span>
+              </span>
+            </span>
+          </button>
+        </div>
+      </div>
 
       <Dialog open={open} onOpenChange={(next) => (next ? setOpen(true) : close())}>
         <DialogContent
           showCloseButton={false}
-          className="top-[12vh] translate-y-0 gap-0 overflow-hidden rounded-xl border border-border bg-white p-0 shadow-none ring-0 sm:max-w-3xl dark:bg-background"
+          className="top-[12vh] translate-y-0 gap-0 overflow-hidden rounded-xl border border-border bg-white p-0 shadow-none ring-0 sm:max-w-3xl dark:bg-neutral-950"
           onKeyDown={onKeyDown}
         >
           <DialogTitle className="sr-only">Search</DialogTitle>

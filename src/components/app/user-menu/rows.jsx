@@ -1,7 +1,7 @@
 "use client";
 
-// The menu's pieces, styled as ClickUp's: tall rows, a grey icon, and whatever
-// belongs at the far end — a switch, a shortcut, a pin, or Soon.
+// The menu's pieces, styled as Oneg's: compact rows (13px, an 18px icon in the text's colour, a soft fill on
+// hover), and whatever belongs at the far end — a switch, a shortcut, a pin, or Soon.
 
 import Link from "next/link";
 import { Pin } from "lucide-react";
@@ -10,9 +10,12 @@ import { usePreference } from "@/hooks/use-preference";
 import { cn } from "@/lib/utils";
 
 export const ROW_CLASS =
-  "group/row h-9 cursor-pointer gap-3 rounded-sm px-2.5 text-[15px] text-foreground/90 focus:bg-muted focus:text-foreground data-disabled:opacity-100 [&_svg:not([class*='size-'])]:size-[18px]";
+  "group/row h-8 cursor-pointer gap-3 rounded-md px-2 text-[13px] text-foreground focus:bg-accent focus:text-accent-foreground data-disabled:opacity-100 [&_svg:not([class*='size-'])]:size-[18px]";
 
-export const ICON_CLASS = "shrink-0 text-muted-foreground group-focus/row:text-foreground";
+export const ICON_CLASS = "shrink-0 text-foreground group-focus/row:text-accent-foreground";
+
+// the menu's panel, and its side panels: Oneg's — 14px corners, the page's own colour, a lift and a hairline
+export const PANEL_CLASS = "rounded-[14px] bg-background p-2 shadow-xl ring-1 ring-foreground/10";
 
 export function Row({ icon: Icon, href, children, end, className, ...props }) {
   return (
@@ -31,7 +34,7 @@ export function SoonRow({ icon: Icon, children, end }) {
       {Icon && <Icon className="shrink-0 text-muted-foreground/50" />}
       <span className="min-w-0 flex-1 truncate">{children}</span>
       {end}
-      <span className="rounded-sm bg-muted px-2 py-0.5 text-[11px] font-medium text-muted-foreground">Soon</span>
+      <span className="rounded-full bg-muted px-2 py-0.5 text-[11px] text-muted-foreground">Soon</span>
     </DropdownMenuItem>
   );
 }
@@ -84,7 +87,7 @@ export function PinButton({ pref, label }) {
   );
 }
 
-// a short line between sections, inset to the rows rather than edge to edge
+// a line between sections, edge to edge across the panel
 export function Gap() {
-  return <DropdownMenuSeparator className="mx-2.5 my-2" />;
+  return <DropdownMenuSeparator className="-mx-2 my-1.5 bg-border" />;
 }

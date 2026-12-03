@@ -107,7 +107,8 @@ function Tools({ task, origin, open, toggle, onPatch, onMove, always = false }) 
    itself (CardBody) is memoised, so it only redraws when the task changes. */
 // onMove: { toBlock(blockId), toDay(date) }; a repeat's copy has none
 // renaming: its name is a box; onRename asks to start (double-click), onRenamed says it ended
-export function TaskCard({ task, origin, dragFrom, lifted = false, renaming = false, onRename, onRenamed, onToggle, onPatch, onMove }) {
+// grip: a handle drawn before its tick (Home's cards, dragged into an order of their own)
+export function TaskCard({ task, origin, dragFrom, lifted = false, renaming = false, onRename, onRenamed, onToggle, onPatch, onMove, grip = null }) {
   const [open, setOpen] = useState(OPEN_NONE);
   const any = open.time || open.note || open.subtasks;
   const toggle = useCallback((part) => setOpen((o) => ({ ...o, [part]: !o[part] })), []);
@@ -134,6 +135,7 @@ export function TaskCard({ task, origin, dragFrom, lifted = false, renaming = fa
       onToggle={onToggle}
       onPatch={onPatch}
       onMove={onMove}
+      grip={grip}
     />
   );
 }
@@ -141,7 +143,7 @@ export function TaskCard({ task, origin, dragFrom, lifted = false, renaming = fa
 // pinned: clicked open, so its tools stay showing without hovering
 const OPEN_NONE = { time: false, note: false, subtasks: false, pinned: false };
 
-const CardBody = memo(function CardBody({ nodeRef, attributes, listeners, task, origin, lifted, renaming, onRename, onRenamed, open, toggle, onToggle, onPatch, onMove }) {
+const CardBody = memo(function CardBody({ nodeRef, attributes, listeners, task, origin, lifted, renaming, onRename, onRenamed, open, toggle, onToggle, onPatch, onMove, grip }) {
   const any = open.time || open.note || open.subtasks;
   const running = Boolean(task.startedAt);
   const now = useNow(running, 1000);
@@ -168,6 +170,7 @@ const CardBody = memo(function CardBody({ nodeRef, attributes, listeners, task, 
       className={cn(CARD, "cursor-pointer select-none outline-none", lifted && "opacity-40")}
     >
       <div className="flex items-start gap-2.5">
+        {grip}
         <Tick done={task.done} onToggle={onToggle} className="mt-0.5 size-4" />
         <InlineName
           value={task.title}

@@ -344,5 +344,20 @@ From POSITIONING.md, enforced on every page:
     always read it through `readVision`. The month review now keeps each closed
     month's name in `profile.year.months`, and any month card on the Year page
     can be named by hand (`year/month-name.jsx`).
+- **Home and Calendar** (3 Dec 2026). `/home` (`components/app/home/`): one sticky line — greeting, your
+  picture, what's on today (events, tasks, blocks, zeros too, nothing counted until it loads; done · mins ·
+  notes across from it) — then
+  the day's timeline on the left (an illustration + New Event when empty), Notes (+) over Tasks (+) on the
+  right. The body (the window's height on desktop) scrolls up over the greeting and hides it, as the
+  phone's does; at night the greeting is the phone's night sky and the body sits on it on round corners. `/calendar` (`components/app/calendar/`) is Day · Week · Month; its **events are day tasks with an
+  `atTime`** (and `minutes`, an hour if unset), added and saved through `use-day-tasks` like the Tasks view.
+  Day and Week are **CalendarJS's Schedule** (`@calendarjs/ce`, MIT; `calendar/schedule.jsx`): drag to make,
+  move and stretch events, double-click to edit, Delete to remove — every change written back as day tasks.
+  Its React wrapper isn't in the package's build, so it's driven through its plain API in an effect; it's
+  themed through its `--lm-*` variables in globals.css (`.milo-schedule`). Month is Milo's own grid.
+  The sidebar is Home (`/home`) · Tasks (`/daily`) · Notes · Calendar; sign-in still lands on `/daily`.
+  An event's colour is `day_tasks.color` (**migration 0024, run by hand**); until it's in, events save
+  without one (`dayTaskColors()` gates the column) and picking a colour says so. Home's Tasks column
+  shows only day tasks without a time, as the Tasks view's own cards (`TaskCard`, with a `grip`).
 - A pre-existing lint warning on `MiloFace.jsx:271` ("Cannot access refs during render")
   is a false positive on a ref-callback factory. Leave it.

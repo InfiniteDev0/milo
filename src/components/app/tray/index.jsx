@@ -38,11 +38,14 @@ function NotesTray() {
   const [scope, setScope] = useState("day");
   const [api, setApi] = useState(null);
   const [openId, setOpenId] = useState(null);
+  // opened straight onto a note from elsewhere (Home): { id, fresh } — closing the note closes the sheet, and a
+  // fresh one (just made with +) left empty goes with it
+  const [direct, setDirect] = useState(null);
   // which slide is showing; kept while the sheet is closed, so it reopens where you were
   const [page, setPage] = useState("list");
   const [full, setFull] = useState(false);
   const position = useSheetPosition();
-  const { notes, hydrated, loadFailed, canWrite, addNote, editNote, moveNotes, removeNotes } = useNotes();
+  const { notes, hydrated, loadFailed, canWrite, addNote, editNote, moveNotes, removeNotes, discardNote } = useNotes();
   const { blocks, droppedToday, archived, hydrated: blocksReady } = useBlocks();
   const everyBlock = [...blocks, ...droppedToday, ...archived];
   const known = new Set(everyBlock.map((b) => b.id));
@@ -64,9 +67,19 @@ function NotesTray() {
   // a note deleted while the sheet was closed means reopening on the list
   const onNote = page === "note" && note !== null;
 
-  // opened from the Milo panel, now that Milo's face is the button in the corner
+  // opened from the Milo panel, now that Milo's face is the button in the corner — or straight onto a note
+  // (Home's Notes: + and a card), with { noteId, blockId } as the event's detail
   useEffect(() => {
-    const show = () => setOpen(true);
+    const show = (e) => {
+      const want = e.detail;
+      if (want?.noteId) {
+        setScope(want.blockId ?? "day");
+        setOpenId(want.noteId);
+        setPage("note");
+        setDirect({ id: want.noteId, fresh: !!want.fresh });
+      } else setDirect(null);
+      setOpen(true);
+    };
     window.addEventListener("milo:open-notes", show);
     return () => window.removeEventListener("milo:open-notes", show);
   }, []);
@@ -79,11 +92,26 @@ function NotesTray() {
   useEffect(() => {
     api?.scrollTo(landOn.current ? 1 : 0, true);
   }, [api]);
+  // asked for a note while the sheet was already open: slide to it
+  useEffect(() => {
+    if (page === "note" && openId) api?.scrollTo(1);
+  }, [api, page, openId]);
 
   const show = (id) => {
     setOpenId(id);
     setPage("note");
     api?.scrollTo(1);
+  };
+
+  // shut, from a note opened straight from elsewhere: back to where you were, never the list; the list is
+  // where the sheet opens next time
+  const close = (next) => {
+    setOpen(next);
+    if (next || !direct) return;
+    if (direct.fresh) discardNote(direct.id);
+    setDirect(null);
+    setPage("list");
+    setTimeout(() => api?.scrollTo(0, true), 320);
   };
 
   const add = () => {
@@ -99,7 +127,7 @@ function NotesTray() {
         floating
         dismissible
         open={open}
-        onOpenChange={setOpen}
+        onOpenChange={close}
         // the transition stays on both ways, so shrinking back glides like growing does
         style={{
           transition: GROW_TRANSITION,
@@ -143,6 +171,7 @@ function NotesTray() {
                 note={note}
                 onChange={(patch) => editNote(openId, patch)}
                 onBack={() => {
+                  if (direct) return close(false);
                   setPage("list");
                   api?.scrollTo(0);
                 }}

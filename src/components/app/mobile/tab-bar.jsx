@@ -20,7 +20,8 @@ import { BottomSheet } from "./bottom-sheet";
 import { GLASS } from "./glass";
 
 const TABS = [
-  { title: "Home", icon: "/home.svg", href: "/daily" },
+  { title: "Home", icon: "/home.svg", href: "/home" },
+  { title: "Tasks", icon: "/tasks.svg", href: "/daily" },
   { title: "Notes", icon: "/pencil.svg", href: "/notes" },
   // { title: "Journal", icon: "/notes.svg", href: "/journal" },
   { title: "More", href: null },

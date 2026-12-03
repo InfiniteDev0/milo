@@ -67,8 +67,9 @@ export default async function AppLayout({ children }) {
         <div className="flex min-h-0 flex-1">
           {/* below the top bar (h-11), not over it */}
           <AppSidebar variant="inset" className="top-11 bottom-0 h-auto pt-0" />
-          {/* phones: the whole screen, its header on top, the page under it with room for the floating bar */}
-          <SidebarInset className="min-h-0 overflow-hidden bg-card max-md:fixed max-md:inset-0 max-md:m-0 max-md:rounded-none md:mt-0! md:rounded-sm!">
+          {/* phones: the whole screen, its header on top, the page under it with room for the floating bar.
+              In dark mode the page is Barista's near-black (neutral-950) */}
+          <SidebarInset className="min-h-0 overflow-hidden bg-card dark:bg-neutral-950 max-md:fixed max-md:inset-0 max-md:m-0 max-md:rounded-none md:mt-0! md:rounded-sm!">
             <MobileHeader user={me} />
             <div className="flex min-h-0 flex-1 flex-col max-md:pb-[calc(env(safe-area-inset-bottom)+5.25rem)]">{children}</div>
             <MobileTabBar />

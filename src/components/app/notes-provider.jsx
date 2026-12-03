@@ -206,6 +206,19 @@ export function NotesProvider({ children }) {
     [canWrite, notes],
   );
 
+  // a note just made and left empty, closed: gone without a word or an Undo (nothing was written to lose).
+  // Anything written in it, and it stays
+  const discardNote = useCallback(
+    (id) => {
+      if (!canWrite) return;
+      const n = notes.find((x) => x.id === id);
+      if (!n || (n.title ?? "").trim() || (n.text ?? "").trim()) return;
+      setNotes((prev) => prev.filter((x) => x.id !== id));
+      deleteNoteForGood(id);
+    },
+    [canWrite, notes],
+  );
+
   // Trash first, when there is one; otherwise straight to the for-good delete above
   const removeNotes = useCallback(
     (ids) => {
@@ -271,11 +284,12 @@ export function NotesProvider({ children }) {
       removeNotes,
       restoreNotes,
       deleteForever,
+      discardNote,
       fileNotes,
       forgetCategories,
       markOpened,
     }),
-    [live, trashed, trashReady, opened, hydrated, loadFailed, canWrite, addNote, editNote, moveNotes, removeNotes, restoreNotes, deleteForever, fileNotes, forgetCategories, markOpened],
+    [live, trashed, trashReady, opened, hydrated, loadFailed, canWrite, addNote, editNote, moveNotes, removeNotes, restoreNotes, deleteForever, discardNote, fileNotes, forgetCategories, markOpened],
   );
 
   return <NotesContext.Provider value={value}>{children}</NotesContext.Provider>;

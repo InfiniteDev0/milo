@@ -17,7 +17,7 @@ import {
 import { usePreference } from "@/hooks/use-preference";
 import { TASK_TIMER } from "@/lib/task-timer";
 import { useBlocks } from "../blocks-provider";
-import { Gap, ICON_CLASS, ROW_CLASS } from "./rows";
+import { Gap, ICON_CLASS, PANEL_CLASS, ROW_CLASS } from "./rows";
 
 const CHECK_INS = [
   [0, "Never"],
@@ -38,8 +38,8 @@ const TIMER = [
   ["desktop", "Desktop notification"],
 ];
 
-const LABEL_CLASS = "px-2.5 pb-1 pt-2 text-xs font-normal text-muted-foreground";
-const RADIO_CLASS = "h-8 cursor-pointer rounded-sm pl-2.5 text-sm focus:bg-muted";
+const LABEL_CLASS = "px-2 pb-1 pt-2 text-[12px] font-normal tracking-wide text-muted-foreground";
+const RADIO_CLASS = "h-8 cursor-pointer rounded-md pl-2 text-[13px] focus:bg-accent focus:text-accent-foreground";
 
 function Choices({ label, value, options, onChange }) {
   return (
@@ -64,13 +64,13 @@ export function MuteMenu() {
 
   return (
     <DropdownMenuSub>
-      <DropdownMenuSubTrigger className={`${ROW_CLASS} data-popup-open:bg-muted [&>svg:last-child]:text-muted-foreground`}>
+      <DropdownMenuSubTrigger className={`${ROW_CLASS} data-popup-open:bg-accent [&>svg:last-child]:text-muted-foreground`}>
         <VolumeX className={ICON_CLASS} />
         <span className="flex-1">Mute notifications</span>
       </DropdownMenuSubTrigger>
       <DropdownMenuSubContent
         sideOffset={6}
-        className="w-60 rounded-lg bg-popover p-1.5 shadow-xl ring-0 dark:bg-[#161616]"
+        className={`w-60 ${PANEL_CLASS}`}
       >
         <Choices label="Check in while a block runs" value={checkInMinutes} options={CHECK_INS} onChange={setCheckInMinutes} />
         <Gap />

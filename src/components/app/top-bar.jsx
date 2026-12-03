@@ -35,7 +35,10 @@ export function TopBar({ user }) {
         <TodayButton />
       </div>
 
-      {/* the far end: light or dark, search, Tasks or Blocks, what you pinned from the avatar menu, then you */}
+      {/* the middle: Oneg's search bar, centred across the whole top bar */}
+      <Search />
+
+      {/* the far end: light or dark, Tasks or Blocks, what you pinned from the avatar menu, then you */}
       <div className="relative ms-auto flex shrink-0 items-center gap-2">
         <ThemeToggle
           variant="rectangle"
@@ -43,7 +46,6 @@ export function TopBar({ user }) {
           className="size-7 cursor-pointer rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground dark:hover:bg-white/10"
           iconClassName="size-4"
         />
-        <Search />
         <ViewTabs />
         <PinnedTools />
         <UserMenu user={user} />

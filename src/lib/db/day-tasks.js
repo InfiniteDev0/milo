@@ -9,9 +9,14 @@ import { createRowQueue } from "./row-queue";
 import { liveFilter, trashOrDelete } from "./trash";
 
 const BASE = "id, day, title, done, position, minutes, actual_ms, started_at, note, steps, repeat, done_on";
-// newer columns, newest first: category_id (the label) with 0016, repeat_rule and at_time with 0020.
-// Until one is applied, the tasks load without it (and without anything newer)
-const TRIES = [`${BASE}, category_id, repeat_rule, at_time`, `${BASE}, category_id`, BASE];
+// newer columns, newest first: category_id (the label) with 0016, repeat_rule and at_time with 0020, color
+// (an event's) with 0024. Until one is applied, the tasks load without it (and without anything newer)
+const TRIES = [
+  `${BASE}, category_id, repeat_rule, at_time, color`,
+  `${BASE}, category_id, repeat_rule, at_time`,
+  `${BASE}, category_id`,
+  BASE,
+];
 
 const pad = (n) => String(n).padStart(2, "0");
 
@@ -42,13 +47,17 @@ const fromRow = (r) => ({
   // a custom repeat's rule, and a time of day; undefined before 0020
   repeatRule: "repeat_rule" in r ? (r.repeat_rule ?? null) : undefined,
   atTime: "at_time" in r ? (r.at_time ?? null) : undefined,
+  // an event's colour; undefined before 0024
+  color: "color" in r ? (r.color ?? null) : undefined,
 });
 
 // whether the database has labels yet (0016), and custom repeats and times (0020), learned by the last listDayTasks()
 let labels = false;
 let extras = false;
+let colors = false;
 export const dayTaskLabels = () => labels;
 export const dayTaskExtras = () => extras;
+export const dayTaskColors = () => colors;
 // asks the database again when the answer so far is no (it may have been run since, or nothing has
 // read the tasks yet); a yes is kept
 const probe = (columns) => createClient().from("day_tasks").select(columns).limit(1).then(({ error }) => !error);
@@ -59,6 +68,11 @@ export async function checkLabels() {
 export async function checkExtras() {
   if (!extras) extras = await probe("repeat_rule, at_time");
   return extras;
+}
+// whether events can keep a colour yet (0024)
+export async function checkDayTaskColors() {
+  if (!colors) colors = await probe("color");
+  return colors;
 }
 
 // every day task, grouped by the day it sits in and in its order there: { [dayKey]: task[] }
@@ -73,6 +87,7 @@ export async function listDayTasks() {
     if (error?.code !== "42703") {
       labels = columns.includes("category_id");
       extras = columns.includes("repeat_rule");
+      colors = columns.includes("color");
       break;
     }
   }
@@ -101,6 +116,8 @@ function saveDayTask(userId, task, key, position) {
     ...(task.categoryId !== undefined && { category_id: task.categoryId }),
     ...(task.repeatRule !== undefined && { repeat_rule: task.repeatRule }),
     ...(task.atTime !== undefined && { at_time: task.atTime }),
+    // only once the column is there (0024): sending it before would fail the whole save
+    ...(colors && task.color !== undefined && { color: task.color }),
   });
 }
 
