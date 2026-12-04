@@ -5,15 +5,17 @@
 // and (icon) 4 blocks on today." — the words between in grey, what's yours in full — every count shown (zero
 // too) once it has loaded, never before, so a failed read never reads as an empty day; then what's been done:
 // done, time spent, notes written. It sits on a sky, edge to edge, with the page's body over its foot on
-// round corners. Both skies are Aceternity's cloud shader (ui/cloud-shader.jsx): by day (light mode) white
-// clouds drifting across a blue sky under the sun (public/sun-small.png) and its warm light; by night (dark mode) fewer, dim blue-grey
-// clouds with moonlit edges over the phone's navy, a small moon in the corner glow, and the stars twinkling
-// over them, now and then a shooting one. Until the theme is known, plain gradients stand in. Events are the day's tasks with a time, tasks the rest, blocks its lineup.
+// round corners. Both skies are Aceternity's cloud shader (ui/cloud-shader.jsx), and which one goes by the
+// clock, never the theme: by day (6am to 6pm) white clouds drifting across a blue sky under the sun
+// (public/sun-small.png) and its warm light; by night fewer, dim blue-grey clouds with moonlit edges over the
+// phone's navy, a small moon in the corner glow, and the stars twinkling over them, now and then a shooting one.
+// <html data-sky> (layout.js) marks day or night before paint, and the styles follow it (the night: variant);
+// until the page is live, plain gradients stand in. Events are the day's tasks with a time, tasks the rest,
+// blocks its lineup.
 
-import { useSyncExternalStore } from "react";
+import { useEffect, useSyncExternalStore } from "react";
 import { CircleCheck, NotebookPen, Timer } from "lucide-react";
 import Image from "next/image";
-import { useTheme } from "next-themes";
 import { keyOf, sameDay } from "@/components/app/calendar/events";
 import { tasksOn } from "@/lib/day-ahead";
 import { stampOf } from "@/lib/stamp";
@@ -31,8 +33,8 @@ import { Photo } from "./user-menu/photo";
 import { useUser } from "./user-provider";
 
 const greeting = (h) => (h < 12 ? "Good morning" : h < 17 ? "Good afternoon" : "Good evening");
-// false on the server and while the page hydrates, true once it's live: the theme is only known in the browser,
-// so anything drawn from it waits for this, or the browser's first render wouldn't match the server's
+// false on the server and while the page hydrates, true once it's live: the clock that matters is the
+// browser's, so anything drawn from it waits for this, or the browser's first render wouldn't match the server's
 const never = () => () => {};
 const useLive = () => useSyncExternalStore(never, () => true, () => false);
 const many = (n, one) => `${n} ${one}${n === 1 ? "" : "s"}`;
@@ -47,11 +49,11 @@ const spent = (ms) => {
   const m = Math.round(ms / 60000);
   return m < 60 ? many(m, "min") : `${Math.floor(m / 60)}h ${m % 60}m`;
 };
-// the skies' stand-ins, top to foot, until the shader draws: day (light mode), and the phone's night (dark)
+// the skies' stand-ins, top to foot, until the shader draws: day, and the phone's night (by the clock)
 const SKY =
-  "bg-[linear-gradient(180deg,#7fb6ea_0%,#a9cff3_32%,#d4e7f7_62%,#f6dfcb_88%,#fbe6d4_100%)] dark:bg-[linear-gradient(180deg,#000105_0%,#01030b_25%,#030817_50%,#061127_78%,#08182d_100%)]";
+  "bg-[linear-gradient(180deg,#7fb6ea_0%,#a9cff3_32%,#d4e7f7_62%,#f6dfcb_88%,#fbe6d4_100%)] night:bg-[linear-gradient(180deg,#000105_0%,#01030b_25%,#030817_50%,#061127_78%,#08182d_100%)]";
 // what's yours: near-black on the morning, white on the night
-const OWN = "text-neutral-900 dark:text-white";
+const OWN = "text-neutral-900 night:text-white";
 
 // a count with its icon, in white
 function Count({ icon: Icon, children }) {
@@ -79,13 +81,22 @@ function Did({ icon: Icon, colour, children }) {
 export function HomeGreeting({ day, date, onDay }) {
   const user = useUser();
   const blocks = useBlocks();
-  // which sky's clouds: day or night — once the page is live (till then the gradients stand in)
-  const { resolvedTheme } = useTheme();
   const live = useLive();
-  const sky = live ? resolvedTheme : undefined;
   const { notes, hydrated: notesIn, loadFailed: notesFailed } = useNotes();
   const now = new Date();
   const hour = now.getHours();
+  // which sky's clouds: day or night by the clock — once the page is live (till then the gradients stand in)
+  const sky = live ? (hour >= 18 || hour < 6 ? "dark" : "light") : undefined;
+  // the mark the styles follow, kept current, so the sky turns at 6 while you're here
+  useEffect(() => {
+    const mark = () => {
+      const h = new Date().getHours();
+      document.documentElement.dataset.sky = h >= 18 || h < 6 ? "night" : "day";
+    };
+    mark();
+    const t = setInterval(mark, 60000);
+    return () => clearInterval(t);
+  }, []);
   const first = user?.name?.trim().split(/[\s@]+/)[0] ?? "";
   const name = first ? `${first.charAt(0).toUpperCase()}${first.slice(1)}` : "";
 
@@ -128,7 +139,7 @@ export function HomeGreeting({ day, date, onDay }) {
           glowStrength={0.16}
         />
       )}
-      <div aria-hidden className="pointer-events-none absolute inset-0 dark:hidden">
+      <div aria-hidden className="pointer-events-none absolute inset-0 night:hidden">
         {/* the sun's warm light, round the sun */}
         <div className="absolute inset-0 bg-[radial-gradient(circle_at_78%_8%,rgba(255,206,140,0.6),rgba(255,226,180,0.22)_22%,transparent_48%)]" />
         {/* the sun (public/sun-small.png: sun.png shrunk), where the shader's glow is: its bright disc as big as
@@ -142,7 +153,7 @@ export function HomeGreeting({ day, date, onDay }) {
           className="absolute top-[8%] left-[78%] h-auto w-[246px] max-w-none -translate-x-1/2 -translate-y-1/2 mix-blend-screen [mask-image:radial-gradient(ellipse_closest-side,black_45%,transparent)]"
         />
       </div>
-      <div aria-hidden className="pointer-events-none absolute inset-0 hidden dark:block">
+      <div aria-hidden className="pointer-events-none absolute inset-0 hidden night:block">
         <StarsBackground starDensity={0.0004} />
         <ShootingStars />
         {/* the moon (public/moon1-small.png: moon1.png's moon, cropped to its square and shrunk to 160px), where
@@ -163,7 +174,7 @@ export function HomeGreeting({ day, date, onDay }) {
         <DayHead date={date} onDay={onDay} />
       </div>
       <div className="relative mt-10 flex flex-col gap-5">
-        <h1 className="max-w-3xl text-2xl leading-[1.6] font-semibold tracking-tight text-neutral-900/60 dark:text-white/50">
+        <h1 className="max-w-3xl text-2xl leading-[1.6] font-semibold tracking-tight text-neutral-900/60 night:text-white/50">
           {greeting(hour)},{" "}
           {user && <Photo user={user} className="mx-0.5 inline-flex size-[1.25em] -translate-y-px align-middle" />}
           {name && <span className={OWN}> {name}</span>}.
@@ -177,7 +188,7 @@ export function HomeGreeting({ day, date, onDay }) {
           )}
         </h1>
         {ready && (
-          <div className="flex flex-wrap items-center gap-x-8 gap-y-2 text-base text-neutral-900/80 dark:text-white/85">
+          <div className="flex flex-wrap items-center gap-x-8 gap-y-2 text-base text-neutral-900/80 night:text-white/85">
             <Did icon={CircleCheck} colour="#3ddc97"><Roll n={done} /> done</Did>
             {isToday && <Did icon={Timer} colour="#8b5cf6">{spent(blocks.spentToday(now.getTime()))}</Did>}
             {notesIn && !notesFailed && <Did icon={NotebookPen} colour="#38bdf8">{rolled(written, "note")}</Did>}

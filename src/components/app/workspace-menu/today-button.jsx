@@ -30,13 +30,13 @@ export function TodayButton() {
       <TooltipProvider delay={200}>
         <Tooltip>
           <TooltipTrigger
-            render={onTasks ? <button type="button" onClick={() => setWheel(true)} aria-label="Find a day" /> : <Link href="/calendar" aria-label="Calendar" />}
+            render={onTasks ? <button type="button" onClick={() => setWheel(true)} aria-label="Find a day" /> : <Link href="/calendar" aria-label="Planner" />}
             className={CLASS}
           >
             <CalendarMark className="size-4" />
           </TooltipTrigger>
           <TooltipContent side="bottom" sideOffset={8}>
-            {onTasks ? "Find a day" : "Calendar"}
+            {onTasks ? "Find a day" : "Planner"}
           </TooltipContent>
         </Tooltip>
       </TooltipProvider>

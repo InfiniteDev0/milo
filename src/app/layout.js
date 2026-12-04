@@ -1,4 +1,5 @@
 import { Outfit, Albert_Sans } from "next/font/google";
+import Script from "next/script";
 import "./globals.css";
 import { Toaster } from "@/components/ui/sonner";
 import { ThemeProvider } from "@/components/theme-provider";
@@ -34,6 +35,10 @@ export default function RootLayout({ children }) {
       className={`${albert.variable} ${outfit.variable} h-full antialiased`}
     >
       <body className="min-h-full">
+        {/* Home's sky goes by your clock (night from 6pm to 6am), marked before paint so it never shows the wrong one */}
+        <Script id="sky" strategy="beforeInteractive">
+          {`document.documentElement.dataset.sky=(function(h){return h>=18||h<6?"night":"day"})(new Date().getHours())`}
+        </Script>
         <ThemeProvider>
           {children}
           <Toaster position="top-center" />

@@ -30,7 +30,7 @@ const TABS = [
 // More's pages: an svg (a mask, coloured by state) or a lucide icon. Milo first: it opens his panel
 const APPS = [
   { title: "Ask Milo", milo: true },
-  { title: "Calendar", icon: "/calendar.svg", href: "/calendar" },
+  { title: "Planner", icon: "/calendar.svg", href: "/calendar" },
   { title: "Leaderboard", icon: "/leaderboard.svg", href: "/leaderboard" },
   { title: "Settings", icon: "/seetings.svg", href: "/settings" },
   { title: "Profile", Icon: UserRound, href: "/profile" },

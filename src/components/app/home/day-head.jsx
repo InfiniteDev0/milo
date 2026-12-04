@@ -20,7 +20,7 @@ const GLIDE = {
 const MOVE = { duration: 0.32, ease: [0.22, 1, 0.36, 1] };
 // a clear round button on the sky: frosted white on the morning, a white tint on the night
 const CLEAR =
-  "flex cursor-pointer items-center justify-center rounded-full bg-white/55 text-neutral-900 backdrop-blur-sm transition-colors hover:bg-white/80 dark:bg-white/12 dark:text-white dark:hover:bg-white/22";
+  "flex cursor-pointer items-center justify-center rounded-full bg-white/55 text-neutral-900 backdrop-blur-sm transition-colors hover:bg-white/80 night:bg-white/12 night:text-white night:hover:bg-white/22";
 
 // a piece of the heading that glides when the day changes
 function Glide({ day, dir, className, children }) {
@@ -54,7 +54,7 @@ export function DayHead({ date, onDay }) {
   };
 
   return (
-    <div className="flex items-start justify-between gap-4 text-neutral-900 dark:text-white">
+    <div className="flex items-start justify-between gap-4 text-neutral-900 night:text-white">
       <div className="flex items-center gap-4">
         <Glide day={key} dir={dir}>
           <p className="flex items-center gap-3 text-5xl leading-none font-bold tracking-tight">
@@ -78,7 +78,7 @@ export function DayHead({ date, onDay }) {
         </motion.div>
       </div>
       <Glide day={key} dir={dir} className="text-right">
-        <p className="text-xl leading-snug font-medium text-neutral-900/65 dark:text-white/45">
+        <p className="text-xl leading-snug font-medium text-neutral-900/65 night:text-white/45">
           {date.toLocaleDateString("en-US", { month: "long" })} {String(date.getDate()).padStart(2, "0")}
           <br />
           {date.getFullYear()}

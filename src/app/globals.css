@@ -5,6 +5,8 @@
 @import "shadcn/tailwind.css";
 
 @custom-variant dark (&:is(.dark *));
+/* Home's sky follows the clock, not the theme: <html data-sky="night"> from 6pm to 6am (layout.js sets it) */
+@custom-variant night (&:is([data-sky="night"] *));
 
 @theme inline {
   --color-background: var(--background);

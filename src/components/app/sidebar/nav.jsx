@@ -19,7 +19,7 @@ export const NAV_MAIN = [
   { href: "/home", label: "Home", icon: "/home.svg" },
   { href: "/daily", label: "Tasks", icon: "/tasks.svg" },
   { href: "/notes", label: "Notes", icon: "/pencil.svg" },
-  { href: "/calendar", label: "Calendar", icon: "/calendar.svg" },
+  { href: "/calendar", label: "Planner", icon: "/calendar.svg" },
   // Journal is parked for now; the page still works at /journal
   // { href: "/journal", label: "Journal", icon: "/notes.svg" },
 ];
