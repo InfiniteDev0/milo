@@ -1,29 +1,44 @@
-// The phone app's way back from signing in. Chrome on Android won't let a site open an app on its own
-// unless you've just tapped, so Supabase sends Google and email-link sign-ins here first (?to= the app's
-// address, plus the sign-in code); this page hands them on to the app, with a button in case Chrome wants a
-// tap. Only the app's own addresses (exp://, milo://) are passed on, never anywhere else. On Android the link
-// is an intent:// naming the app (Expo Go, or Milo once it's built): Chrome may ignore a bare exp:// link.
+// The phone app's way back from signing in. Supabase sends Google and email-link sign-ins here (?to= the
+// app's address, ?n= a random id only the phone knows, plus the one-time code). The code is left with
+// Supabase under that id (put_sign_in, migration 0025) and the phone picks it up when you go back to it, so
+// nothing depends on Chrome opening the app (on some Android phones it won't, or it opens the Play Store).
+// Elsewhere the page also tries the app's own address (exp://, milo://; never anything else) straight away.
 
 import { headers } from "next/headers";
 import { Return } from "./return";
 
 export const metadata = { title: "Back to Milo" };
 
-// no # allowed: it would let a crafted link add its own intent fields
-const APP = /^(exp|milo):\/\/([^#\s]*)$/;
-const PACKAGE = { exp: "host.exp.exponent", milo: "app.milo.mobile" };
+// no # allowed in the app's address
+const APP = /^(exp|milo):\/\/[^#\s]*$/;
+const ID = /^[0-9a-f]{32,64}$/;
+
+// the code, left for the phone; false if it couldn't be
+async function keep(id, code) {
+  try {
+    const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+    const res = await fetch(`${process.env.NEXT_PUBLIC_SUPABASE_URL}/rest/v1/rpc/put_sign_in`, {
+      method: "POST",
+      headers: { apikey: key, Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
+      body: JSON.stringify({ p_id: id, p_code: code }),
+      cache: "no-store",
+    });
+    return res.ok;
+  } catch {
+    return false;
+  }
+}
 
 export default async function AppReturn({ searchParams }) {
   const p = await searchParams;
   const android = /Android/i.test((await headers()).get("user-agent") ?? "");
-  const m = typeof p.to === "string" ? p.to.match(APP) : null;
-  if (!m) return <Return target={null} />;
+  const to = typeof p.to === "string" && APP.test(p.to) ? p.to : null;
+  const code = typeof p.code === "string" && p.code.length <= 512 ? p.code : null;
+  const kept = code && typeof p.n === "string" && ID.test(p.n) ? await keep(p.n, code) : false;
   const pass = new URLSearchParams();
   for (const k of ["code", "error", "error_description"]) if (typeof p[k] === "string") pass.set(k, p[k]);
-  const [, scheme, rest] = m;
-  const path = `${rest}${rest.includes("?") ? "&" : "?"}${pass.toString()}`;
-  const target = android
-    ? `intent://${path}#Intent;scheme=${scheme};package=${PACKAGE[scheme]};end`
-    : `${scheme}://${path}`;
-  return <Return target={target} />;
+  const target = to && !android ? `${to}${to.includes("?") ? "&" : "?"}${pass.toString()}` : null;
+  const signedIn = !!code && (kept || !!target);
+  const failed = typeof p.error_description === "string" || (!!code && !signedIn);
+  return <Return target={target} signedIn={signedIn} failed={failed} />;
 }
