@@ -1,5 +1,4 @@
 import { Outfit, Albert_Sans } from "next/font/google";
-import Script from "next/script";
 import "./globals.css";
 import { Toaster } from "@/components/ui/sonner";
 import { ThemeProvider } from "@/components/theme-provider";
@@ -23,6 +22,10 @@ export const metadata = {
 // phones: full width, and the page may run under the notch and home bar (safe areas pad it back)
 export const viewport = { width: "device-width", initialScale: 1, viewportFit: "cover" };
 
+// Home's sky goes by your clock (night from 6pm to 6am). A plain script at the top of <body> runs while the
+// page loads, before anything under it is drawn (next/script's beforeInteractive waits for Next's own JS)
+const SKY = `document.documentElement.dataset.sky=(function(h){return h>=18||h<6?"night":"day"})(new Date().getHours())`;
+
 // Fonts, globals, html/body only. Navbar and footer live in (marketing)/layout.js
 // so auth and app routes can render without them.
 export default function RootLayout({ children }) {
@@ -35,10 +38,7 @@ export default function RootLayout({ children }) {
       className={`${albert.variable} ${outfit.variable} h-full antialiased`}
     >
       <body className="min-h-full">
-        {/* Home's sky goes by your clock (night from 6pm to 6am), marked before paint so it never shows the wrong one */}
-        <Script id="sky" strategy="beforeInteractive">
-          {`document.documentElement.dataset.sky=(function(h){return h>=18||h<6?"night":"day"})(new Date().getHours())`}
-        </Script>
+        <script dangerouslySetInnerHTML={{ __html: SKY }} />
         <ThemeProvider>
           {children}
           <Toaster position="top-center" />
