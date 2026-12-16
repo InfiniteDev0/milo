@@ -31,6 +31,7 @@ import {
   useSensor,
   useSensors,
 } from "@dnd-kit/core";
+import { saveAct } from "@/lib/db/activity";
 import { repeatsOn } from "@/lib/repeat";
 import { playTask, playTuck } from "@/lib/sound";
 import { showUndoToast } from "../undo-toast";
@@ -95,7 +96,7 @@ const onServer = () => null;
 
 export function TasksView() {
   const start = useSyncExternalStore(subscribe, today, onServer);
-  const { tasks, setTasks, hydrated, loadFailed, canWrite, hold, release } = useDayTasks();
+  const { tasks, setTasks, hydrated, loadFailed, canWrite, userId, hold, release } = useDayTasks();
   // a label picked in the bar: tasks without it fade
   const [labelFilter, setLabelFilter] = useState(null);
   const rowRef = useRef(null);
@@ -218,11 +219,12 @@ export function TasksView() {
       }));
       if (!task || task.done) return;
       playTask();
+      saveAct(userId, "done", id);
       if (new Date(key).getTime() === start) {
         celebrateTask({ task: { ...task, minutes: task.minutes ?? 0 }, block: null, doneToday: list.filter((t) => t.done).length + 1, blockComplete: false, run: 0, spentMs: spent });
       }
     },
-    [setTasks, start],
+    [setTasks, start, userId],
   );
   const update = useCallback(
     (key, id, patch) => {

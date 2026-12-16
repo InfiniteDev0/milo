@@ -4,6 +4,7 @@
 
 import { useCallback, useEffect, useRef } from "react";
 import { archiveTask, createStep, createTask, deleteTask, moveTaskRow, saveTask, saveTaskOrder } from "@/lib/db/blocks";
+import { saveAct } from "@/lib/db/activity";
 import { queueWrite, writeNow } from "@/lib/db/sync";
 import { closeSessions, openSession, spentOn } from "@/lib/day/intervals";
 import { blockFinished, moreToCome } from "@/lib/day/work";
@@ -223,7 +224,10 @@ export function useTaskActions({
       if (nextStatus !== "done") {
         resetRun();
         // picking something up gets a quieter reaction: the face only, no toast
-        if (nextStatus === "doing") holdMood("proud", 2500);
+        if (nextStatus === "doing") {
+          holdMood("proud", 2500);
+          saveAct(userId, "start", taskId, task.blockId);
+        }
 
         // several cards can be in progress; starting another only moves the running marker
         if (live && nextStatus === "doing") {
@@ -239,6 +243,7 @@ export function useTaskActions({
       }
 
       const streak = bumpRun();
+      saveAct(userId, "done", taskId, task.blockId);
       // done: the clock goes back to the block, if the block has one
       if (live) setSessions((log) => openSession(log, task.blockId));
       const blockComplete = blockFinished(next, task.blockId, skippedToday);
@@ -284,6 +289,7 @@ export function useTaskActions({
       blocks,
       sessions,
       holdMood,
+      userId,
       restMinutes,
       reconcile,
       skippedToday,

@@ -159,5 +159,5 @@ export function useDayTasks() {
     writeNow(`day-task-trash:${id}`, () => trashDayTask(id));
   }, []);
 
-  return { tasks, setTasks, hydrated, loadFailed, canWrite, hold, release };
+  return { tasks, setTasks, hydrated, loadFailed, canWrite, userId, hold, release };
 }

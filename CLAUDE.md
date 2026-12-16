@@ -178,11 +178,14 @@ From POSITIONING.md, enforced on every page:
 - **The write path is optimistic**: state changes in memory, `src/lib/db/sync.js`
   queues the write, retries with backoff, and says nothing to the user. An alert
   because a write is three seconds late is the anxiety this app exists to remove.
-- **Streaks are off Life Blocks entirely** — habits only, default off, never a loss state.
+- **There is one daily streak** (overturned 11 Dec 2026: the user wants Milo fun and
+  habit-forming, Duolingo/Snapchat style). A day counts once one thing is done that day
+  (a block task ticked in `days.task_state`, a day task or event done on its day, a repeat's
+  ticked day). Today not done yet keeps the streak alive, only at risk. One missed day per
+  week (Mon–Sun) is covered by a free freeze. Phone: `mobile/src/lib/streak.ts`.
 - **No priority / urgent flag.** Block order decides what comes first.
-- **Habits must render a skipped day identically to an unscheduled day.** No chain, no
-  grid of misses, no "best streak". *If habits can't be built this way, Milo ships without
-  habits.*
+- **Habits must render a skipped day identically to an unscheduled day.** No grid of
+  misses per habit. (The one daily streak above is the exception to the old no-chain rule.)
 - **Start times are optional.** "Morning" is a complete answer.
 - **Closing the day ends it; it never resets it** (14 Sep). End day stops the
   clock, saves the Night entry and sets `ended_at`, and the board shows the day's

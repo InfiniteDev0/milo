@@ -5,33 +5,29 @@
 // or ended it never shows again. To show a new update's steps, change VERSION and the STEPS — it shows
 // once more for everyone. That's how every update is introduced from now on.
 
-export const VERSION = "nov-11b-2026";
+export const VERSION = "dec-15-2026";
 
 // targets: the places the spotlight keeps clear for this step, tried in order — a data-tour name, or a
 // selector — so a step on another page first points at the way there (Home or Notes in the sidebar,
 // or the Tasks toggle). point: the exact thing to press, in the order they come — the pointer taps the
 // first one on screen, so it moves on as you go (the 0:00, then ▶ once it opens). Falls back to targets.
 // hint: how to do it, in one line, under the step
-const TODAY_CARD = '[data-tour="today"] [data-task-card]';
-const ON_TODAY = (...names) => names.map((n) => `[data-tour="today"] [data-tour="${n}"]`);
-const WAY_HOME = ["switch-view", "nav-home"];
-const WAY_TO_NOTES = ["notes-all", "nav-notes"];
+const WAY_HOME = ["nav-home"];
 
 export const STEPS = [
   {
-    id: "label-colour",
-    title: "Colour a label",
-    hint: "On a task, open its label, then pick a colour just above New category.",
-    // the whole of today stays clear, so Add a task and the rest keep working through the step
-    targets: ["today", ...WAY_HOME],
-    point: [...ON_TODAY("label-button"), TODAY_CARD, ...WAY_HOME],
+    id: "next-up",
+    title: "Let Milo pick",
+    hint: "Next up on Home is the one thing to do now. Press Start, or the tick if it's done.",
+    targets: ["next-up", ...WAY_HOME],
+    point: ["next-up", ...WAY_HOME],
   },
   {
-    id: "notes-sidebar",
-    title: "Fold the Notes sidebar",
-    hint: "In Notes, press « at the top of the left side (or Ctrl+\\). » at the top of the rail opens it again.",
-    targets: ["notes-sidebar", ...WAY_TO_NOTES],
-    point: ["notes-sidebar", ...WAY_TO_NOTES],
+    id: "feeling",
+    title: "Tell Milo how you feel",
+    hint: "On Home, press How are you? On a hard day he goes easier on you.",
+    targets: ["feeling", ...WAY_HOME],
+    point: ["feeling", ...WAY_HOME],
   },
 ];
 

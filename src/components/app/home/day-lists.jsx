@@ -23,7 +23,8 @@ import { ColumnHead, dayWords } from "./column-head";
 // the clock, read when something happens (never while drawing)
 const nowMs = () => Date.now();
 
-export function DayLists({ date, tasks, setTasks, canWrite, hydrated, loadFailed }) {
+// tick(key, id): useTick's, shared with Next up
+export function DayLists({ date, tasks, setTasks, canWrite, hydrated, loadFailed, tick }) {
   const key = keyOf(date);
   const { addTask, blocks } = useBlocks();
   // the day's tasks, less its events (those with a time sit in Events)
@@ -32,18 +33,6 @@ export function DayLists({ date, tasks, setTasks, canWrite, hydrated, loadFailed
   // the card whose name is being typed over
   const [renaming, setRenaming] = useState(null);
 
-  // ticked done: the sound, and its clock stopped with its time kept; unticking says nothing
-  const toggle = (id) => {
-    const task = list.find((t) => t.id === id);
-    const spent = task ? (task.actualMs ?? 0) + (task.startedAt ? nowMs() - task.startedAt : 0) : 0;
-    setTasks((all) => ({
-      ...all,
-      [key]: (all[key] ?? []).map((t) =>
-        t.id !== id ? t : t.done ? { ...t, done: false } : { ...t, done: true, actualMs: spent, startedAt: null },
-      ),
-    }));
-    if (task && !task.done) playTask();
-  };
   // a change on a card; one clock at a time, so starting this one banks and stops any other running
   const patch = (id, change) => {
     const at = nowMs();
@@ -151,7 +140,7 @@ export function DayLists({ date, tasks, setTasks, canWrite, hydrated, loadFailed
               renaming={renaming === t.id}
               onRename={() => setRenaming(t.id)}
               onRenamed={() => setRenaming(null)}
-              onToggle={() => toggle(t.id)}
+              onToggle={() => tick(key, t.id)}
               onPatch={(change) => patch(t.id, change)}
               onMove={{ toBlock: (blockId) => moveToBlock(t.id, blockId), toDay: (day) => moveToDay(t.id, day) }}
             />

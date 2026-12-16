@@ -4,6 +4,7 @@
 
 import { useCallback } from "react";
 import { closeSessions, openSession } from "@/lib/day/intervals";
+import { saveAct } from "@/lib/db/activity";
 import { workToday } from "@/lib/day/work";
 import { playLock } from "@/lib/sound";
 
@@ -12,6 +13,8 @@ const openDay = (d) =>
   !d.startedAt ? { ...d, startedAt: Date.now() } : d.endedAt ? { ...d, endedAt: null } : d;
 
 export function useDayActions({
+  userId,
+  setTasks,
   tasks,
   blocks,
   sessions,
@@ -74,6 +77,24 @@ export function useDayActions({
     [resuming, setDay, setPause, setRest, setSessions, setBlocks],
   );
 
+  // Next up's Start: the task and its block at once, whatever was running put down
+  const startTask = useCallback(
+    (task) => {
+      setDay(openDay);
+      setPause(null);
+      setRest(null);
+      setTasks((prev) => prev.map((t) => (t.id === task.id ? { ...t, status: "doing" } : t)));
+      setSessions((log) => openSession(log, task.blockId, task.id));
+      setBlocks((prev) =>
+        prev.map((b) =>
+          b.id === task.blockId ? { ...b, status: "ongoing" } : b.status === "ongoing" ? { ...b, status: "paused" } : b,
+        ),
+      );
+      saveAct(userId, "start", task.id, task.blockId);
+    },
+    [userId, setDay, setPause, setRest, setTasks, setSessions, setBlocks],
+  );
+
   // the clock stops the instant you press it; the note is asked for afterwards, never before
   const pauseDay = useCallback(() => {
     setSessions((log) => closeSessions(log));
@@ -118,5 +139,5 @@ export function useDayActions({
 
   const skipRest = useCallback(() => setRest(null), [setRest]);
 
-  return { start, startAndLead, pauseDay, setPauseNote, resumeDay, endDay, skipRest };
+  return { start, startAndLead, startTask, pauseDay, setPauseNote, resumeDay, endDay, skipRest };
 }

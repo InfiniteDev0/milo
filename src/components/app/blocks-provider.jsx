@@ -36,7 +36,7 @@ export function BlocksProvider({ children }) {
   const stepActions = useStepActions({ ...state, userId: load.userId });
   const blockActions = useBlockActions({ ...state, ...plan, userId: load.userId });
   const planActions = usePlanActions({ ...state, ...plan, reconcile });
-  const dayActions = useDayActions({ ...state, ...plan });
+  const dayActions = useDayActions({ ...state, ...plan, userId: load.userId });
   const completeSetup = useSetup({ ...state, userId: load.userId });
   const themes = useDayThemes(state);
   const filing = useNewDay({ ...state, resetSent });

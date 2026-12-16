@@ -2,16 +2,16 @@
 
 /* What Milo says when you finish something.
  *
- * Varied on purpose — the same sentence every time stops registering after a
- * day. But it stays in Milo's voice: warm and specific, never hype, and never
- * about a streak. "You're on fire, 5 days running!" is one bad day away from
- * "you broke your streak", and that moment is the thing this product exists to
- * refuse. So the headline changes and the subline is simply the true count,
+ * Varied on purpose, warm and specific: the same sentence every time stops registering after a day. When a
+ * task's name says what it was, he talks about that (lib/task-lines). On a tired or low day he makes a gentle
+ * fuss of every small thing. The streak has its own toast (home/use-streak). The subline is the true count,
  * which only ever goes up.
  */
 
 import { toast } from "sonner";
 import MiloFace from "@/components/MiloFace";
+import { gentle } from "@/lib/feelings";
+import { lineFor } from "@/lib/task-lines";
 
 const FIRST = [
   "First one down.",
@@ -42,6 +42,19 @@ const RUN = [
   "Another one, back to back.",
 ];
 
+// on a tired or low day (the check-in)
+const GENTLE_FIRST = ["Look at you, showing up anyway.", "That one counts double today.", "On a day like this? Huge."];
+const GENTLE = ["Proud of you. Seriously.", "See? You did a thing.", "Small steps still count.", "That took effort today. Nice."];
+let soft = false;
+export const celebrateFeeling = (feeling) => {
+  soft = gentle(feeling);
+};
+// the day's tasks done, told by Home: the blocks only know their own, and the count must never go down
+let dayDone = 0;
+export const alsoDone = (n) => {
+  dayDone = n;
+};
+
 // how long, short: "3m", or "under a minute"
 const shortTime = (ms) => (ms < 60000 ? "under a minute" : `${Math.round(ms / 60000)}m`);
 
@@ -66,18 +79,26 @@ function pick(list) {
  * @returns the Milo pose to hold for a moment
  */
 export function celebrateTask({ task, block, doneToday, blockComplete, run, spentMs = 0 }) {
+  const total = doneToday + (block ? dayDone : 0);
+  const about = lineFor(task.title ?? task.name);
   let headline;
   let mood = "happy";
 
   if (blockComplete) {
     // The biggest moment in the product: a whole block finished.
-    headline = `${block.name.replace(" Block", "")} — that's the whole block.`;
-    mood = "cheer";
+    headline = `${block.name}, all done!`;
+    mood = "proud";
   } else if (task.minutes > 0 && spentMs > 0 && spentMs < task.minutes * 60000) {
     // done before the time it was given
     headline = spentMs < 60000 ? `Done in under a minute. You gave it ${task.minutes}m.` : `Done in ${shortTime(spentMs)}, under the ${task.minutes}m you gave it.`;
     mood = "proud";
-  } else if (doneToday === 1) {
+  } else if (soft) {
+    headline = pick(total === 1 ? GENTLE_FIRST : GENTLE);
+    mood = total === 1 ? "proud" : "happy";
+  } else if (about) {
+    headline = about;
+    mood = total === 1 ? "proud" : "happy";
+  } else if (total === 1) {
     headline = pick(FIRST);
     mood = "content";
   } else if (task.minutes >= 60) {
@@ -107,7 +128,7 @@ export function celebrateTask({ task, block, doneToday, blockComplete, run, spen
           <span className="text-sm text-chrome-ink [overflow-wrap:anywhere]">{headline}</span>
           {/* the promise, verbatim, and a number that only counts up */}
           <span className="text-xs text-chrome-ink/45">
-            You showed up for {doneToday} {doneToday === 1 ? "thing" : "things"} today.
+            You showed up for {total} {total === 1 ? "thing" : "things"} today.
           </span>
         </div>
       </div>

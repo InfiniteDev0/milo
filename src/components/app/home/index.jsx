@@ -4,15 +4,27 @@
    them — that day's events, notes and tasks in three columns. On a narrow screen they stack.
    Scrolling slides the body up over the greeting and hides it, as the phone's card covers its sky; the
    body's top corners start big and round over the sky and tighten as it rises, down to the window's own
-   corner once it's shut, so it fits that corner. Nothing here counts what's left or missed. */
+   corner once it's shut, so it fits that corner. On today, Next up (next-up.jsx) sits across the body's top.
+   Nothing here counts what's left or missed. */
 
 import { useEffect, useRef, useState } from "react";
 import { HomeGreeting } from "@/components/app/home-greeting";
+import { useBlocks } from "@/components/app/blocks-provider";
+import { keyOf, sameDay } from "@/components/app/calendar/events";
+import { alsoDone } from "@/components/app/celebrate";
 import { useDayTasks } from "@/components/app/tasks-view/use-day-tasks";
+import { gentle } from "@/lib/feelings";
+import { stampToday } from "@/lib/stamp";
 import { cn } from "@/lib/utils";
 import { DayLists } from "./day-lists";
 import { DayTimeline } from "./day-timeline";
+import { NextUp } from "./next-up";
 import { NotesRow } from "./notes-row";
+import { useFeeling } from "./use-feeling";
+import { useNext } from "./use-next";
+import { useRecord } from "./use-record";
+import { useStreak } from "./use-streak";
+import { useTick } from "./use-tick";
 
 // how round the body's top corners are over the open sky
 const OPEN = 48;
@@ -23,6 +35,17 @@ export function HomeBody() {
   const day = useDayTasks();
   const [date, setDate] = useState(() => new Date());
   const body = useRef(null);
+  const blocks = useBlocks();
+  const feel = useFeeling(day.userId, stampToday());
+  const soft = gentle(feel.feeling);
+  const record = useRecord(day.userId);
+  const ready = day.hydrated && !day.loadFailed && blocks.hydrated && !blocks.loadFailed;
+  const streak = useStreak({ record, dayTasks: day.tasks, blockTasks: blocks.tasks, ready, soft });
+  // today's own tasks done, then with the blocks'
+  const dayDone = (day.tasks[keyOf(new Date())] ?? []).filter((t) => t.done).length;
+  const { tick, cheer } = useTick({ day, doneToday: dayDone + blocks.tasks.filter((t) => t.status === "done").length });
+  const nextUp = useNext({ day, record, kept: streak.kept, soft, tick, cheer });
+  useEffect(() => alsoDone(dayDone), [dayDone]);
 
   // Home opens with the greeting showing, never part-way scrolled under the body
   useEffect(() => {
@@ -54,7 +77,7 @@ export function HomeBody() {
 
   return (
     <>
-      <HomeGreeting day={day} date={date} onDay={setDate} />
+      <HomeGreeting day={day} date={date} onDay={setDate} streak={streak} feel={feel} />
       <div
         ref={body}
         className={cn(
@@ -64,6 +87,7 @@ export function HomeBody() {
           "-mt-12 rounded-t-[var(--round,48px)]",
         )}
       >
+        {sameDay(date, new Date()) && <NextUp {...nextUp} />}
         {/* the day's events, notes and tasks, side by side and all the same width, each scrolls on its own; the
             line between two sits in the middle of the gap between them (not as padding inside one, which made the
             first column wider) */}
@@ -82,7 +106,7 @@ export function HomeBody() {
             <NotesRow date={date} />
           </div>
           <div className="relative flex max-h-[28rem] min-h-0 flex-col lg:max-h-none lg:before:absolute lg:before:inset-y-0 lg:before:-left-8 lg:before:w-px lg:before:bg-foreground/8">
-            <DayLists date={date} {...day} />
+            <DayLists date={date} tick={tick} {...day} />
           </div>
         </div>
       </div>

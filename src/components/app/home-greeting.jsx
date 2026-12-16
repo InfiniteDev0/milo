@@ -26,8 +26,10 @@ import { cn } from "@/lib/utils";
 import { useBlocks } from "./blocks-provider";
 import { CalendarMarkIcon, CheckSquareIcon, LayersIcon } from "./home/count-icons";
 import { DayHead } from "./home/day-head";
+import { Feeling } from "./home/feeling";
 import { notesFrom } from "./home/notes-row";
 import { Roll } from "./home/roll";
+import { StreakFlame } from "./home/streak-flame";
 import { useNotes } from "./notes-provider";
 import { Photo } from "./user-menu/photo";
 import { useUser } from "./user-provider";
@@ -77,8 +79,9 @@ function Did({ icon: Icon, colour, children }) {
 }
 
 // day: what useDayTasks gives (tasks by day, hydrated, loadFailed). date: the day Home shows — the counts
-// follow it (today's time spent only shows on today) — and onDay moves it
-export function HomeGreeting({ day, date, onDay }) {
+// follow it (today's time spent only shows on today) — and onDay moves it. streak: useStreak, said once it's known.
+// feel: useFeeling, the check-in
+export function HomeGreeting({ day, date, onDay, streak, feel }) {
   const user = useUser();
   const blocks = useBlocks();
   const live = useLive();
@@ -184,11 +187,22 @@ export function HomeGreeting({ day, date, onDay }) {
               <Count icon={CalendarMarkIcon}>{rolled(events, "event")},</Count>{" "}
               <Count icon={CheckSquareIcon}>{rolled(list.length - events, "task")}</Count> and{" "}
               <Count icon={LayersIcon}>{rolled(dayBlocks, "block")}</Count> on {when}.
+              {/* lit once something's done today, grey while it's still at risk */}
+              {isToday && streak.known && (
+                <>
+                  {" "}{streak.days > 0 ? "Your streak is" : "Finish one thing to start a"}{" "}
+                  <span className={cn("inline-flex items-center gap-1.5 whitespace-nowrap align-bottom", OWN)}>
+                    <StreakFlame lit={streak.today} className="size-[1.05em] shrink-0" />
+                    <span>{streak.days > 0 ? rolled(streak.days, "day") : "streak"}.</span>
+                  </span>
+                </>
+              )}
             </>
           )}
         </h1>
         {ready && (
           <div className="flex flex-wrap items-center gap-x-8 gap-y-2 text-base text-neutral-900/80 night:text-white/85">
+            {isToday && feel.known && <Feeling feeling={feel.feeling} onPick={feel.setFeeling} />}
             <Did icon={CircleCheck} colour="#3ddc97"><Roll n={done} /> done</Did>
             {isToday && <Did icon={Timer} colour="#8b5cf6">{spent(blocks.spentToday(now.getTime()))}</Did>}
             {notesIn && !notesFailed && <Did icon={NotebookPen} colour="#38bdf8">{rolled(written, "note")}</Did>}
